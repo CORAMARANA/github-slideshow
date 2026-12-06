@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCM-Schultag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, warm, lehrend – wie eine gute Lehrerin am Morgen.
+   IDEA: ein Schultag nach der chinesischen Organuhr – Stundenplan, Klassenbuch, Hausaufgabe.
+   PICTURE: große Organuhr mit Zeiger auf „jetzt“, darum die 12 Organe.
+   COLOUR and TYPE: helle Pastellfarben je Fach auf warmem Elfenbein, Tinte in Pflaume; nur Cormorant Garamond.
+   LAYOUT: links fester Stundenplan mit Erinnerungen, rechts Organuhr und die Unterrichtsstunden. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f3,#1b1a22);--card:light-dark(#ffffff,#25242e);--ink:light-dark(#3a2d3f,#efe8f0);--soft:light-dark(#77697c,#b7abbb);
+--line:light-dark(#ece4dc,#3a3844);--side:light-dark(#f4eef6,#22212b);
+--trank:light-dark(#fde4d6,#5a4038);--essen:light-dark(#dcefdc,#344a3a);--wissen:light-dark(#e6e0f7,#3e3858);
+--acht:light-dark(#f9dde6,#57394a);--anti:light-dark(#fbe9d0,#56483a);--atem:light-dark(#d9ecf7,#33475a);
+--gym:light-dark(#d8f1ea,#2f4c46);--lehre:light-dark(#f1ead8,#4c4636);--now:light-dark(#b25a8a,#f0a6cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Garamond",Georgia,serif;font-weight:500;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:30px}h3{font-size:21px}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:26px 20px;position:sticky;top:0;height:100vh;overflow-y:auto}
+aside h2{font-size:28px}
+.sub{color:var(--soft);font-size:17px;margin:4px 0 16px}
+.bell{display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.bell b{font-size:22px}.bell small{color:var(--soft);font-size:16px}
+.bell .cd{font-size:30px;font-weight:700;color:var(--now)}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plan a{display:grid;grid-template-columns:54px 26px minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border-radius:12px;color:inherit;text-decoration:none;min-height:44px}
+.plan a:hover{background:var(--card)}
+.plan .nm{font-size:17px;line-height:1.25}.plan .t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan .dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+.plan li.done a{opacity:.55}.plan li.done .nm{text-decoration:line-through}
+.plan li.cur a{background:var(--card);box-shadow:inset 4px 0 0 var(--now)}
+.prog{margin:18px 0 6px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--now);width:0;transition:width .4s}
+main{padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1180px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:32px;align-items:center;margin-bottom:40px}
+.hero p{font-size:20px;max-width:58ch}
+.season{display:inline-block;background:var(--atem);border-radius:999px;padding:4px 14px;font-size:17px;font-weight:600;margin-bottom:12px}
+.fig{position:relative;aspect-ratio:1}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lessons{display:grid;gap:22px}
+.les{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;scroll-margin-top:20px}
+.les header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 22px;background:var(--c)}
+.les header .time{font-size:26px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.les header .fach{font-size:16px;font-weight:700;background:var(--card);border-radius:999px;padding:3px 12px}
+.les header h3{flex:1 1 260px;font-size:26px}
+.les .body{padding:18px 22px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.les ol,.les ul{margin:6px 0 0;padding-left:22px}.les li{margin:3px 0}
+.organ{color:var(--soft);font-style:italic;font-size:18px;margin:0 0 6px}
+.merke{background:var(--c);border-radius:14px;padding:12px 16px;font-size:18px}
+.merke b{display:block;font-size:17px}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;cursor:pointer;min-height:44px}
+.check input{width:24px;height:24px;accent-color:var(--now)}
+.home{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.home ul{columns:2;column-gap:32px;padding-left:20px}
+.note{color:var(--soft);font-size:16px;margin-top:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 20px;font-size:19px;max-width:min(92vw,520px);display:none;z-index:9;box-shadow:0 10px 30px #0003}
+.toast.on{display:block;animation:up .4s ease}
+@keyframes up{from{opacity:0;transform:translate(-50%,16px)}}
+@media(prefers-reduced-motion:reduce){.toast.on{animation:none}.prog i{transition:none}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+.hero{grid-template-columns:minmax(0,1fr)}.fig{max-width:420px;width:100%;margin:auto}}
+@media(max-width:600px){.les .body{grid-template-columns:minmax(0,1fr)}.home ul{columns:1}body{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h2>Mein Stundenplan</h2>
+  <p class="sub" id="date">TCM-Schule · Wintersemester</p>
+  <div class="bell" aria-live="polite">
+    <small>Jetzt dran</small><b id="nowName">–</b>
+    <small id="nextLbl">Nächste Stunde</small><span class="cd" id="cd">–</span>
+  </div>
+  <button id="gong" type="button" aria-pressed="false">Pausengong einschalten</button>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <p class="sub" id="score">0 von 0 Stunden erledigt</p>
+  <ul class="plan" id="plan"></ul>
+  <p class="sub" style="margin-top:16px"><button id="reset" type="button">Neuer Schultag</button></p>
+</aside>
+
+<main>
+  <section class="hero">
+    <div>
+      <span class="season">Winter · Element Wasser · Organ Niere</span>
+      <h1>Dein Schultag nach der chinesischen Organuhr</h1>
+      <p>Jedes Organ hat in der TCM zwei Stunden, in denen seine Energie am stärksten fließt. Dein Tag folgt diesem Rhythmus: Getränke, Rezepte, Atmung, Bewegung, Achtsamkeit, Anti-Aging und Lehren – genau zur passenden Zeit. Hake jede Stunde ab und sammle dein Tageszeugnis.</p>
+      <p><b>Winter-Regel aus dem Huangdi Neijing:</b> früh schlafen, später aufstehen, mit dem Tageslicht leben, Wärme bewahren und die Kräfte sammeln.</p>
+    </div>
+    <div class="fig"><svg id="clock" viewBox="0 0 400 400" role="img" aria-label="Organuhr mit aktuellem Zeitpunkt"></svg></div>
+  </section>
+
+  <section class="lessons" id="lessons"></section>
+
+  <section class="home">
+    <h2>Hausaufgabe &amp; Klassenbuch</h2>
+    <ul>
+      <li><b>Hausaufgabe:</b> Schreibe abends 3 Dinge auf, die dich heute gewärmt haben.</li>
+      <li><b>Einkaufszettel:</b> Ingwer, rote Datteln (Jujube), Goji-Beeren, Hirse, Kürbis, Walnüsse, schwarzer Sesam, Shiitake, Zimt.</li>
+      <li><b>Vermeiden im Winter:</b> Eiskaltes, rohe Salate am Abend, spätes schweres Essen.</li>
+      <li><b>Lieblingspunkt:</b> Zusanli (Magen 36) – die „Langlebigkeits-Stelle“.</li>
+      <li><b>Farbe der Jahreszeit:</b> Dunkle Lebensmittel nähren die Niere – schwarze Bohnen, Sesam, Algen.</li>
+      <li><b>Spruch des Tages:</b> „Eine Reise von tausend Meilen beginnt mit dem ersten Schritt.“ – Laozi</li>
+    </ul>
+  </section>
+  <p class="note">Hinweis: Diese Seite ist Inspiration aus der Traditionellen Chinesischen Medizin und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Bluthochdruck, Diabetes oder Medikamenten (z. B. Blutverdünner und Goji) bitte vorher ärztlich abklären. Übungen immer schmerzfrei ausführen.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const L=[
+{t:"06:30",e:"07:00",f:"Atmung",c:"atem",n:"Morgenatmung am offenen Fenster",o:"05–07 Uhr: Dickdarm · kurz davor die Lunge",
+ b:["Fenster 2 Minuten öffnen, aufrecht stehen, Schultern sinken lassen.","Durch die Nase 4 Sekunden in den Bauch einatmen – die Hände auf dem Bauch heben sich.","6 Sekunden langsam durch den Mund ausatmen, als ob du eine Kerze sanft flackern lässt.","10 Runden. Danach ein Glas warmes Wasser trinken – es weckt den Dickdarm sanft."],
+ m:"Die Lunge regiert das Qi. Lange Ausatmung beruhigt und wärmt von innen."},
+{t:"07:00",e:"07:30",f:"Gymnastik",c:"gym",n:"Acht Brokate – die ersten drei Übungen",o:"Ba Duan Jin, die klassische Qigong-Folge",
+ b:["Mit beiden Händen den Himmel stützen: Finger verschränken, Handflächen nach oben schieben, strecken, lösen. 6×","Den Bogen spannen: Reiterstand, eine Hand zieht den Bogen, die andere zeigt mit dem Zeigefinger zur Seite. Je Seite 6×","Arme heben für Milz und Magen: eine Hand drückt nach oben, die andere nach unten. Je Seite 6×","Langsam, weich, mit dem Atem. Ausatmen beim Strecken."],
+ m:"Täglich 10 Minuten wirken mehr als einmal pro Woche eine Stunde."},
+{t:"07:30",e:"09:00",f:"Getränk & Essen",c:"essen",n:"Warmes Frühstück: Hirse-Congee mit Datteln",o:"07–09 Uhr: Magen – die beste Zeit für die größte Mahlzeit",
+ b:["Getränk: heißes Wasser mit 3 Scheiben frischem Ingwer, 5 Minuten ziehen lassen.","Congee: 50 g Hirse mit 500 ml Wasser, 4 entsteinten roten Datteln und 1 Prise Zimt 20 Minuten köcheln.","Zum Schluss 1 TL Goji-Beeren, 1 EL gehackte Walnüsse und 1 TL schwarzen Sesam darüber.","Langsam essen, gut kauen, nicht nebenbei aufs Handy schauen."],
+ m:"Warm, gekocht und süßlich-mild stärkt die Mitte (Milz und Magen) – die Quelle deiner Energie."},
+{t:"09:30",e:"10:30",f:"Wissen",c:"wissen",n:"Yin & Yang und die fünf Elemente",o:"09–11 Uhr: Milz – Denken und Lernen fällt jetzt leicht",
+ b:["Yin ist Ruhe, Kühle, Nacht, Nähren. Yang ist Bewegung, Wärme, Tag, Handeln. Gesundheit ist ihr Gleichgewicht.","Fünf Elemente: Holz (Leber, Frühling), Feuer (Herz, Sommer), Erde (Milz, Spätsommer), Metall (Lunge, Herbst), Wasser (Niere, Winter).","Im Winter regiert das Wasser: die Niere speichert unsere Lebensessenz (Jing) – die Wurzel von Vitalität und Alter.","Gefühl des Wassers: Angst. Gegenmittel: Wärme, Ruhe, Vertrauen."],
+ m:"Lebe mit der Jahreszeit: Winter heißt Kräfte sammeln, nicht verausgaben."},
+{t:"10:30",e:"11:00",f:"Getränk",c:"trank",n:"Pause: Rote-Dattel-Goji-Tee",o:"Kleine Pause wie auf dem Schulhof",
+ b:["3 rote Datteln einschneiden, mit 1 EL Goji-Beeren in 400 ml Wasser 10 Minuten köcheln.","Optional 1 Scheibe Ingwer dazu.","Warm in kleinen Schlucken trinken und dabei aus dem Fenster schauen."],
+ m:"Datteln nähren das Blut, Goji die Niere und die Augen."},
+{t:"12:00",e:"13:00",f:"Essen",c:"essen",n:"Mittag: Kürbis-Eintopf mit Adzukibohnen",o:"11–13 Uhr: Herz – Freude und Gemeinschaft",
+ b:["1 Zwiebel und 1 daumengroßes Stück Ingwer in etwas Öl andünsten.","300 g Hokkaido-Kürbis, 1 Karotte und 1 Süßkartoffel in Würfeln dazu.","200 g gekochte Adzukibohnen und 800 ml Gemüsebrühe zugeben, 20 Minuten köcheln.","Mit Salz, Pfeffer und Kurkuma würzen. 3 Shiitake-Pilze in Scheiben mitkochen."],
+ m:"Iss mit Genuss und möglichst in Gesellschaft – das freut das Herz."},
+{t:"13:30",e:"14:00",f:"Achtsamkeit",c:"acht",n:"Mittagsruhe: das innere Lächeln",o:"13–15 Uhr: Dünndarm – sortieren, was gut für dich ist",
+ b:["Bequem sitzen oder liegen, Augen schließen, 10–15 Minuten.","Lächle zuerst in deine Augen, dann ins Herz, dann in den Bauch.","Bei jedem Ausatmen sagen: „Ich lasse los.“","Gedanken wie Wolken vorbeiziehen lassen."],
+ m:"Eine kurze Ruhe am Mittag schützt das Herz-Qi für den Nachmittag."},
+{t:"15:30",e:"16:00",f:"Anti-Aging",c:"anti",n:"Nieren-Reiben, Ohren und Gesicht",o:"15–17 Uhr: Blase · danach die Niere",
+ b:["Nieren reiben: Hände warm reiben, auf den unteren Rücken legen, 36× kreisen, bis es warm wird.","Ohren kneten: Ohrmuscheln von oben nach unten massieren, Ohrläppchen sanft ziehen. Die Niere öffnet sich im Ohr.","Gesicht: mit den Fingern von der Mitte nach außen streichen, Stirn glätten, Kiefer lockern. 2 Minuten.","Zusanli drücken: 4 Finger unter der Kniescheibe, außen am Schienbein. Je Bein 1 Minute."],
+ m:"In der TCM zeigt sich die Kraft der Niere in Haaren, Zähnen, Ohren und Knochen – Anti-Aging beginnt hier."},
+{t:"16:00",e:"16:30",f:"Getränk",c:"trank",n:"Nachmittag: Zimt-Walnuss-Milch",o:"Wärmender Snack statt Kuchen",
+ b:["250 ml Hafer- oder Mandelmilch erwärmen.","1 EL gemahlene Walnüsse, 1 TL schwarzen Sesam, ½ TL Zimt einrühren.","Mit 1 TL Honig süßen, wenn die Milch nicht mehr kocht."],
+ m:"Walnüsse und schwarzer Sesam gelten als klassische Nieren-Nahrung."},
+{t:"17:30",e:"18:00",f:"Gymnastik",c:"gym",n:"Spaziergang & Übung „Hände zu den Füßen“",o:"17–19 Uhr: Niere – Hauptzeit des Winter-Organs",
+ b:["20 Minuten ruhig an der frischen Luft gehen, Nacken und Füße warm halten.","Acht Brokate Nr. 6: Hände am Rücken entlang nach unten führen, Richtung Füße beugen, Knie weich lassen, langsam aufrollen. 6×","Danach 30 Sekunden auf den Fersen wippen."],
+ m:"Nicht bis zum Schwitzen – im Winter soll das Qi drinnen bleiben."},
+{t:"18:30",e:"19:00",f:"Essen",c:"essen",n:"Leichtes Abendessen: Ingwer-Shiitake-Suppe",o:"Früh und leicht, damit der Schlaf tief wird",
+ b:["1 l Gemüse- oder Hühnerbrühe mit 4 Ingwerscheiben und 4 Shiitake 10 Minuten köcheln.","Eine Handvoll Spinat, 1 Frühlingszwiebel und etwas Algen (Wakame) zugeben.","Mit 1 TL Miso oder Sojasauce abschmecken, Sesamöl darüber."],
+ m:"Abends kleine Portion: der Magen ruht ab 19 Uhr."},
+{t:"20:00",e:"20:30",f:"Lehre",c:"lehre",n:"Abendlehre: Wu Wei – handeln ohne Zwang",o:"19–21 Uhr: Kreislauf/Perikard – Schutz des Herzens",
+ b:["Laozi lehrt das Wu Wei: wie Wasser sein – weich, beharrlich, ohne Kampf.","Frage dich: Wo habe ich heute zu sehr gedrückt? Wo durfte etwas einfach fließen?","Notiere einen Satz in dein Heft: „Morgen lasse ich … fließen.“"],
+ m:"„Nichts ist weicher als Wasser, doch nichts überwindet das Harte besser.“ – Laozi, Daodejing"},
+{t:"21:00",e:"21:30",f:"Achtsamkeit & Atmung",c:"atem",n:"Ingwer-Fußbad und Nieren-Atmung",o:"21–23 Uhr: Dreifacher Erwärmer – Wärme verteilen",
+ b:["Fußbad: warmes Wasser mit 5 Ingwerscheiben, 15 Minuten.","Danach Yongquan (Niere 1) massieren: Punkt im vorderen Drittel der Fußsohle, je Fuß 1 Minute kreisen.","Nieren-Atmung: Hände auf den unteren Rücken, einatmen und Wärme in die Nieren schicken, ausatmen und sinken lassen. 9 Runden.","Bildschirme aus."],
+ m:"Warme Füße – ruhiger Geist. So beginnt guter Schlaf."},
+{t:"22:00",e:"06:30",f:"Schlaf",c:"wissen",n:"Schlafenszeit vor 23 Uhr",o:"23–03 Uhr: Gallenblase und Leber erneuern das Blut",
+ b:["Ins Bett gehen, bevor um 23 Uhr die Gallenblasen-Zeit beginnt.","Schlafzimmer kühl, Körper warm (Socken!).","Letzter Gedanke: Danke für diesen Tag."],
+ m:"Schlaf ist die stärkste Anti-Aging-Medizin der TCM."}];
+
+const O=[["Lunge",3],["Dickdarm",5],["Magen",7],["Milz",9],["Herz",11],["Dünndarm",13],["Blase",15],["Niere",17],["Perikard",19],["3-f. Erwärmer",21],["Gallenblase",23],["Leber",1]];
+const OC=["--atem","--atem","--essen","--essen","--acht","--acht","--wissen","--wissen","--trank","--trank","--gym","--gym"];
+const $=id=>document.getElementById(id);
+const key="tcm-done-"+new Date().toDateString();
+let done={};try{done=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+const mins=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+
+$("date").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+" · Wintersemester";
+
+$("lessons").innerHTML=L.map((l,i)=>`<article class="les" id="s${i}" style="--c:var(--${l.c})">
+<header><span class="time">${l.t}</span><span class="fach">${l.f}</span><h3>${l.n}</h3></header>
+<div class="body"><div><p class="organ">${l.o}</p><ol>${l.b.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+<div><div class="merke"><b>Merke</b>${l.m}</div>
+<label class="check"><input type="checkbox" data-i="${i}"> Stunde erledigt</label></div></div></article>`).join("");
+
+const plan=$("plan");
+const drawPlan=()=>{
+  const nm=new Date().getHours()*60+new Date().getMinutes();
+  let cur=-1;L.forEach((l,i)=>{const a=mins(l.t),n=i+1<L.length?mins(L[i+1].t):1440;if(nm>=a&&nm<n)cur=i});
+  plan.innerHTML=L.map((l,i)=>`<li class="${done[i]?"done":""} ${i===cur?"cur":""}"><a href="#s${i}"><span class="t">${l.t}</span><span class="dot" style="background:var(--${l.c})">${done[i]?"✓":""}</span><span class="nm"><b>${l.f}</b><br>${(l.n.split(": ")[1]||l.n)}</span></a></li>`).join("");
+  const c=Object.values(done).filter(Boolean).length;
+  $("bar").style.width=(c/L.length*100)+"%";
+  $("score").textContent=`${c} von ${L.length} Stunden erledigt`+(c===L.length?" – Zeugnis: Sehr gut!":"");
+  $("nowName").textContent=cur<0?"Ausschlafen – Schultag beginnt 06:30":L[cur].n;
+  const nx=L.find(l=>mins(l.t)>nm);
+  if(nx){const d=mins(nx.t)-nm;$("nextLbl").textContent=`Als Nächstes: ${nx.t} ${nx.f}`;$("cd").textContent=d>=60?`in ${Math.floor(d/60)} Std ${d%60} Min`:`in ${d} Min`}
+  else{$("nextLbl").textContent="Als Nächstes";$("cd").textContent="morgen 06:30"}
+  return cur;
+};
+document.querySelectorAll(".check input").forEach(cb=>{cb.checked=!!done[cb.dataset.i];
+  cb.addEventListener("change",()=>{done[cb.dataset.i]=cb.checked;save();drawPlan()})});
+$("reset").addEventListener("click",()=>{done={};save();document.querySelectorAll(".check input").forEach(c=>c.checked=false);drawPlan()});
+
+const svg=$("clock");
+const drawClock=()=>{
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60,cx=200,cy=200,R=188,r=92;
+  const ang=x=>(x/24)*2*Math.PI-Math.PI/2,pt=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  let s=`<circle cx="200" cy="200" r="${R+4}" fill="var(--card)" stroke="var(--line)"/>`;
+  O.forEach(([n,st],i)=>{const a0=ang(st),a1=ang(st+2),[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);
+    const on=((h-st+24)%24)<2;
+    s+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="var(${OC[i]})" stroke="var(--card)" stroke-width="3" ${on?'style="filter:saturate(1.6)"':""}/>`;
+    const am=ang(st+1),[tx,ty]=pt(am,(R+r)/2+8),[hx,hy]=pt(a0,R-10);
+    s+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${on?17:14}" font-weight="700" fill="var(--ink)">${n}</text>`;
+    s+=`<text x="${hx}" y="${hy}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="var(--soft)">${st}</text>`});
+  const [hx,hy]=pt(ang(h),R-4),[ix,iy]=pt(ang(h),r-2);
+  s+=`<circle cx="200" cy="200" r="${r-6}" fill="var(--bg)"/><line x1="${ix}" y1="${iy}" x2="${hx}" y2="${hy}" stroke="var(--now)" stroke-width="5" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="7" fill="var(--now)"/>`;
+  const on=O.find(([,st])=>((h-st+24)%24)<2);
+  s+=`<text x="200" y="168" text-anchor="middle" font-size="15" fill="var(--soft)">jetzt aktiv</text><text x="200" y="236" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">${on?on[0]:""}</text><text x="200" y="258" text-anchor="middle" font-size="15" fill="var(--soft)">${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr</text>`;
+  svg.innerHTML=s;
+};
+
+let gong=false,ac=null,last=drawPlan();
+const ring=()=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=432;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+2.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+2.6)};
+$("gong").addEventListener("click",()=>{gong=!gong;$("gong").setAttribute("aria-pressed",gong);$("gong").textContent=gong?"Pausengong ist an":"Pausengong einschalten";
+  if(gong){try{ac=ac||new AudioContext();ac.resume();ring()}catch(e){}}});
+const toast=$("toast");let tt;
+const tick=()=>{const cur=drawPlan();drawClock();
+  if(cur!==last&&cur>=0){toast.textContent=`Gong! ${L[cur].t} – ${L[cur].f}: ${L[cur].n}`;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),12000);if(gong)ring()}
+  last=cur};
+drawClock();setInterval(tick,30000);
+}
+</script>
+</body>
+</html>
